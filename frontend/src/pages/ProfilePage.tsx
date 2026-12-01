@@ -84,11 +84,11 @@ export default function ProfilePage() {
         </Avatar>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-xl leading-snug font-semibold wrap-break-word line-clamp-2">
+          <h1 className="text-xl select-none leading-snug font-semibold wrap-break-word line-clamp-2">
             {user?.fullName}
           </h1>
           <p
-            className="truncate text-sm text-muted-foreground"
+            className="truncate select-none text-sm text-muted-foreground"
             title={user?.email}
           >
             {user?.email}

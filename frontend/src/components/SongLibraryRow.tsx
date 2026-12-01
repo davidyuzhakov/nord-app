@@ -113,11 +113,11 @@ function ChurchSongActions({
           variant="secondary"
           size="icon"
           disabled={disabled}
-          className="rounded-full"
+          className="rounded-full shadow-xs"
           aria-label="Удалить из церковной базы"
           onClick={deleteFromChurch}
         >
-          <Trash2Icon />
+          <Trash2Icon className="text-foreground" />
         </Button>
       )}
       <DropdownMenu

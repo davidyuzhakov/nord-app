@@ -34,7 +34,7 @@ const HomePage = () => {
   return (
     <div className="pb-[130px] relative">
       <img
-        className="absolute inset-0 w-full h-auto object-cover -z-20 opacity-40"
+        className="absolute inset-0 w-full h-auto object-cover -z-20 opacity-40 pointer-events-none"
         src="./snow.svg"
         alt="снег"
       />

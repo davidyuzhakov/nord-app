@@ -84,7 +84,7 @@ export function SongItem({
               {...attributes}
               {...listeners}
               type="button"
-              className="ml-3 space-y-1 cursor-grab active:cursor-grabbing"
+              className="ml-3 space-y-1 cursor-grab active:cursor-grabbing touch-none"
             >
               <span className="block w-4 rounded-full h-0.5 bg-foreground dark:bg-muted-foreground" />
               <span className="block w-4 rounded-full h-0.5 bg-foreground dark:bg-muted-foreground" />
