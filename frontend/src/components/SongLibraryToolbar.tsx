@@ -65,7 +65,7 @@ export function SongLibraryToolbar({
           </Button>
         )}
       </div>
-      <div className="customShadow grid grid-cols-2 gap-1 border-2 border-background/40 rounded-full bg-secondary/80 backdrop-blur-sm dark:border-muted/50 p-0.5">
+      <div className="customBorderShadow grid grid-cols-2 gap-1 rounded-full bg-secondary/80 backdrop-blur-sm p-0.5">
         {catalogTabs.map(({ catalog: tab, label }) => (
           <Button
             key={tab}
