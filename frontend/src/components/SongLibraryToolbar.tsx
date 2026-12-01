@@ -37,7 +37,7 @@ export function SongLibraryToolbar({
             disabled={disabled}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            className="py-5 px-10 border-background/50 border-2 rounded-full bg-secondary/80 shadow-xs backdrop-blur-sm focus-visible:border-background/50 dark:border-muted/50"
+            className="py-5 px-10 rounded-full bg-secondary/80 customBorderShadow backdrop-blur-sm focus-visible:border-background/50 dark:border-muted/50"
             placeholder="Введите название хвалы..."
           />
           {search.length > 0 && (
@@ -65,7 +65,7 @@ export function SongLibraryToolbar({
           </Button>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-1 border-background/50 border-2 rounded-full bg-secondary/80 shadow-xs backdrop-blur-sm dark:border-muted/50 p-0.5">
+      <div className="customShadow grid grid-cols-2 gap-1 border-2 border-background/40 rounded-full bg-secondary/80 backdrop-blur-sm dark:border-muted/50 p-0.5">
         {catalogTabs.map(({ catalog: tab, label }) => (
           <Button
             key={tab}
@@ -74,7 +74,7 @@ export function SongLibraryToolbar({
             disabled={disabled}
             onClick={() => onCatalogChange(tab)}
             className={cn(
-              'h-9 rounded-full text-sm text-muted-foreground sm:text-sm hover:bg-transparent',
+              'h-9 rounded-full text-sm text-muted-foreground sm:text-sm hover:bg-transparent!',
               catalog === tab &&
                 'bg-primary/20 text-primary shadow-xs hover:bg-primary/10! hover:text-primary!',
             )}

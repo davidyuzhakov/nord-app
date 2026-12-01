@@ -44,7 +44,7 @@ export default function SongDetailPage() {
   if (detail.status === 'unavailable') {
     return (
       <div className="mx-auto pt-10 text-center">
-        <h5 className="font-medium text-xl -mb-6">Хвала не найдена</h5>
+        <h5 className="font-medium text-xl -mb-6">Песня не найдена</h5>
         <img
           src="/song-not-found.png"
           alt="песня не найдена"

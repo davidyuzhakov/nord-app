@@ -32,11 +32,16 @@ const HomePage = () => {
   }, [dispatch, churchId, churchName]);
 
   return (
-    <div className="pb-[130px]">
+    <div className="pb-[130px] relative">
+      <img
+        className="absolute inset-0 w-full h-auto object-cover -z-20 opacity-40"
+        src="./snow.svg"
+        alt="снег"
+      />
       <div className="flex items-center gap-2 py-3 mb-2.5">
         <img
           className="size-10 shrink-0 rounded-full"
-          src="/logo.png?v=1"
+          src="/logo-winter.png"
           alt="Логотип"
           width={40}
           height={40}
@@ -44,7 +49,7 @@ const HomePage = () => {
         />
         <span className="shrink-0 text-xl tracking-tighter select-none font-bold flex gap-0.5 items-end">
           Nord App
-          <span className="size-1.5 rounded-full bg-primary -translate-y-1" />
+          <span className="size-1.5 ml-px rounded-full bg-primary -translate-y-1.5" />
         </span>
         {churchName && (
           <div

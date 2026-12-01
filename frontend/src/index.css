@@ -150,3 +150,19 @@
     field-sizing: content;
   }
 }
+
+.customBorderShadow {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));
+  box-shadow:
+    0 0 1px rgba(0, 0, 0, 0.07),
+    0 0 2px rgba(0, 0, 0, 0.07),
+    0 0 7px rgba(0, 0, 0, 0.04);
+
+  border-width: 2px;
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--background) 40%, transparent);
+}
+
+.dark .customBorderShadow {
+  border-color: color-mix(in oklab, var(--muted) 50%, transparent);
+}

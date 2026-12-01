@@ -113,7 +113,7 @@ function ChurchSongActions({
           variant="secondary"
           size="icon"
           disabled={disabled}
-          className="rounded-full text-destructive"
+          className="rounded-full"
           aria-label="Удалить из церковной базы"
           onClick={deleteFromChurch}
         >
@@ -173,7 +173,7 @@ export function SongLibraryRow({
   const isAdded = 'churchSongId' in song && song.churchSongId !== null;
 
   return (
-    <div className="py-3 border-b border-border/60 px-1 flex items-center justify-between gap-2">
+    <div className="py-3 last:border-0 border-b border-border/60 px-1 flex items-center justify-between gap-2">
       <button
         type="button"
         onClick={() => navigate(`/song/${song.id}?catalog=${catalog}`)}
@@ -191,7 +191,7 @@ export function SongLibraryRow({
           </span>
         </div>
       </button>
-      <div className="flex shrink-0 gap-1">
+      <div className="flex shrink-0 gap-2">
         {catalog === 'general' && (
           <Button
             type="button"

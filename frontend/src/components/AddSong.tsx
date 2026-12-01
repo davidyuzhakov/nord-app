@@ -30,7 +30,7 @@ export function AddSong({ onToggleSong, selectedIds }: AddSongProps) {
       trigger={
         <button type="button">
           <span className="flex items-center gap-1 justify-center text-primary font-semibold">
-            <PlusIcon size={17} className="stroke-3" /> Новая хвала
+            <PlusIcon size={17} className="stroke-3" /> Новая песня
           </span>
         </button>
       }
@@ -63,7 +63,7 @@ export function AddSong({ onToggleSong, selectedIds }: AddSongProps) {
         ) : songs.length === 0 ? (
           <li className="py-4 text-center text-sm text-muted-foreground">
             {debouncedSearch.trim()
-              ? 'Хвала не найдена'
+              ? 'Песня не найдена'
               : 'В программу можно добавить хвалы только из церковной библиотеки'}
           </li>
         ) : (

@@ -8,14 +8,16 @@ const SIZE_CONFIG = {
   md: {
     container: 'gap-2',
     image: 'size-10',
-    pixels: 40,
+    size: 40,
     text: 'text-xl',
+    dot: 'size-1.5 -translate-y-1.5 ml-px',
   },
   lg: {
     container: 'gap-3',
     image: 'size-12',
-    pixels: 48,
+    size: 48,
     text: 'text-2xl',
+    dot: 'size-2 -translate-y-1.5 ml-0.5',
   },
 } as const;
 
@@ -32,10 +34,10 @@ export function Logo({
     >
       <img
         className={`${currentSize.image} rounded-full object-cover`}
-        src="/logo.png?v=1"
+        src="/logo-winter.png"
         alt="Логотип Nord App"
-        width={currentSize.pixels}
-        height={currentSize.pixels}
+        width={currentSize.size}
+        height={currentSize.size}
         draggable={false}
         decoding="async"
       />
@@ -44,7 +46,7 @@ export function Logo({
           className={`${currentSize.text} tracking-tighter select-none font-bold flex gap-0.5 items-end`}
         >
           Nord App
-          <span className="size-1.5 rounded-full bg-primary -translate-y-1" />
+          <span className={`${currentSize.dot} rounded-full bg-primary`} />
         </span>
       )}
     </div>

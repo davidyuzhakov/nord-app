@@ -89,7 +89,7 @@ export default function AuthPage({
         <section className="mx-auto my-auto w-full max-w-[440px] rounded-3xl border border-border/70 bg-background/80 p-6 backdrop-blur-sm sm:p-8">
           <Logo className="justify-center mb-7" size="lg" />
 
-          <nav className="mb-7 grid grid-cols-2 gap-1 border bg-muted/50 p-1 rounded-full">
+          <nav className="mb-7 grid grid-cols-2 gap-1 border bg-muted/50 dark:bg-input/20 p-1 rounded-full">
             {[
               { to: '/login', label: 'Вход', active: !isRegister },
               {
@@ -103,9 +103,9 @@ export default function AuthPage({
                 asChild
                 variant="ghost"
                 className={cn(
-                  'h-10 rounded-full text-xs text-muted-foreground sm:text-sm hover:bg-transparent',
+                  'h-10 rounded-full text-xs text-muted-foreground sm:text-sm hover:bg-transparent!',
                   active &&
-                    'bg-muted text-foreground shadow-xs dark:bg-accent dark:border',
+                    'bg-muted text-foreground shadow-xs hover:bg-muted! dark:bg-primary/20 dark:text-primary dark:hover:bg-primary/10!',
                 )}
               >
                 <NavLink

@@ -31,7 +31,7 @@ export function AuthField({
         <Input
           id={id}
           className={cn(
-            'auth-input pl-11 pr-4 py-6 bg-transparent dark:bg-transparent text-sm',
+            'auth-input pl-11 pr-4 py-6 bg-transparent dark:bg-transparent dark:focus:border-ring text-sm shadow-none',
             className,
           )}
           {...props}

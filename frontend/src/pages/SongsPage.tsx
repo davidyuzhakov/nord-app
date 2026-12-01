@@ -57,7 +57,7 @@ const SongsPage = () => {
   const canCreate = catalog === 'church' || canManageCatalog(user);
 
   return (
-    <div className="pt-28 pb-[130px] space-y-4">
+    <div className="pt-28 pb-20 space-y-4">
       <SongLibraryToolbar
         catalog={catalog}
         search={search}
@@ -74,7 +74,7 @@ const SongsPage = () => {
       ) : songs.length === 0 ? (
         <div className="mx-auto pt-10 text-center">
           <h5 className="font-medium text-xl -mb-6">
-            {hasSearch ? 'Хвала не найдена' : 'Список пуст'}
+            {hasSearch ? 'Песня не найдена' : 'Список пуст'}
           </h5>
           {catalog === 'church' && !hasSearch ? (
             <>

@@ -58,10 +58,7 @@ export function BottomBar() {
         flex gap-0.5 justify-around items-center
         rounded-4xl p-0.5
         bg-secondary/60 backdrop-blur-xs
-        border-2 border-background/40
-        dark:border-muted/50
-        drop-shadow-xs
-        shadow-[0_0_1px_rgba(0,0,0,0.07),0_0_2px_rgba(0,0,0,0.07),0_0_7px_rgba(0,0,0,0.04)]
+        customBorderShadow
         dark:shadow-[0_0_1px_rgba(0,0,0,0.27),0_0_2px_rgba(0,0,0,0.27),0_0_7px_rgba(0,0,0,0.24)]
       "
     >
