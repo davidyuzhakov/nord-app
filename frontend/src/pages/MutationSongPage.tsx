@@ -331,7 +331,7 @@ export default function MutationSongPage() {
                   }}
                   className={`${
                     songKey.includes('m')
-                      ? 'bg-primary dark:bg-primary text-white border-primary'
+                      ? 'bg-primary! dark:bg-primary  text-background! border-primary '
                       : ''
                   }`}
                   type="button"
@@ -345,7 +345,11 @@ export default function MutationSongPage() {
               <Label className="text-third text-lg font-semibold leading-none">
                 BPM
               </Label>
-              <Input {...register('bpm')} type="number" className="w-15" />
+              <Input
+                {...register('bpm')}
+                type="number"
+                className="w-15 border-border"
+              />
             </div>
           </div>
 

@@ -40,6 +40,7 @@ export function Tonality({
       </Select>
       <Button
         type="button"
+        className={currentKey.includes('#') ? 'border' : ''}
         variant={currentKey.includes('#') ? 'default' : 'outline'}
         onClick={() => {
           if (currentKey.includes('#')) {
@@ -60,6 +61,7 @@ export function Tonality({
       </Button>
       <Button
         type="button"
+        className={currentKey.includes('b') ? 'border' : ''}
         variant={currentKey.includes('b') ? 'default' : 'outline'}
         onClick={() => {
           if (currentKey.includes('b')) {

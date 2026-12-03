@@ -108,7 +108,7 @@ export function Program({ type }: { type: TypeProgram }) {
         {loading &&
           programs.length === 0 &&
           [...new Array(3)].map((_, i) => (
-            <Skeleton key={i} className="w-full rounded-xl h-[60px]" />
+            <Skeleton key={i} className="w-full rounded-xl h-[52px]" />
           ))}
         {programs.map((program) => (
           <ProgramCard

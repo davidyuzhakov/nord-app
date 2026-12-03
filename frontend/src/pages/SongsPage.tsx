@@ -14,17 +14,17 @@ function SongListSkeleton() {
     <div>
       {Array.from({ length: 8 }, (_, index) => (
         <div
-          className="p-3 flex justify-between items-center gap-2"
+          className="py-3 px-1 flex justify-between items-center gap-2"
           key={index}
         >
           <div className="w-full space-y-2">
             <Skeleton className="w-4/5 h-5" />
             <div className="flex gap-3">
-              <Skeleton className="w-15 h-5" />
-              <Skeleton className="w-15 h-5" />
+              <Skeleton className="w-11 h-5" />
+              <Skeleton className="w-11 h-5" />
             </div>
           </div>
-          <Skeleton className="size-8 rounded-full" />
+          <Skeleton className="shrink-0 size-9 rounded-full" />
         </div>
       ))}
     </div>
