@@ -32,15 +32,9 @@ const HomePage = () => {
   }, [dispatch, churchId, churchName]);
 
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = '/snowfall.min.js';
-    script.async = true;
-    document.body.appendChild(script);
+    document.body.classList.add('isHome');
 
-    return () => {
-      document.body.removeChild(script);
-      document.querySelector('#snow-container')?.remove();
-    };
+    return () => document.body.classList.remove('isHome');
   }, []);
 
   return (
