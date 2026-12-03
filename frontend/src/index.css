@@ -169,7 +169,6 @@ input:is(:autofill, :-webkit-autofill) {
   pointer-events: none !important;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.3s ease;
 }
 
 body.isHome #snow-container {
