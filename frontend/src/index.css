@@ -166,3 +166,8 @@
 .dark .customBorderShadow {
   border-color: color-mix(in oklab, var(--muted) 50%, transparent);
 }
+
+#snow-container {
+  z-index: -20 !important;
+  pointer-events: none !important;
+}

@@ -1,7 +1,7 @@
-import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { ChurchIcon } from 'lucide-react';
 import { Program } from '@/components/Program';
 import { fetchChurches } from '@/store/reducers/churchSlice';
@@ -31,13 +31,20 @@ const HomePage = () => {
     }
   }, [dispatch, churchId, churchName]);
 
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = '/snowfall.min.js';
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+      document.querySelector('#snow-container')?.remove();
+    };
+  }, []);
+
   return (
     <div className="pb-[130px] relative">
-      <img
-        className="absolute inset-0 w-full h-auto object-cover -z-20 opacity-40 pointer-events-none"
-        src="./snow.svg"
-        alt="снег"
-      />
       <div className="flex items-center gap-2 py-3 mb-2.5">
         <img
           className="size-10 shrink-0 rounded-full"
