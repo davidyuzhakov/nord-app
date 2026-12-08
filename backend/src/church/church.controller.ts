@@ -9,16 +9,15 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthRequestGuard } from '@/auth/auth-request.guard';
-import type { AuthenticatedRequest } from '@/auth/auth.types';
 import { SessionGuard } from '@/auth/session.guard';
 import { ChurchService } from './church.service';
 import { CreateChurchDto } from './dto/create-church.dto';
 import { JoinChurchDto } from './dto/join-church.dto';
 import { UpdateChurchDto } from './dto/update-church.dto';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 
 @Controller('church')
 @UseGuards(AuthRequestGuard, SessionGuard)
@@ -26,8 +25,8 @@ export class ChurchController {
   constructor(private readonly churchService: ChurchService) {}
 
   @Get()
-  findAll(@Req() request: AuthenticatedRequest) {
-    return this.churchService.findAll(request.auth.session.userId);
+  findAll(@CurrentUser('id') userId: string) {
+    return this.churchService.findAll(userId);
   }
 
   @Get('invite/:inviteToken')
@@ -36,39 +35,39 @@ export class ChurchController {
   }
 
   @Post()
-  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateChurchDto) {
-    return this.churchService.create(request.auth.session.userId, dto);
+  create(@CurrentUser('id') userId: string, @Body() dto: CreateChurchDto) {
+    return this.churchService.create(userId, dto);
   }
 
   @Post('join')
   @HttpCode(HttpStatus.OK)
-  join(@Req() request: AuthenticatedRequest, @Body() dto: JoinChurchDto) {
-    return this.churchService.join(request.auth.session.userId, dto);
+  join(@CurrentUser('id') userId: string, @Body() dto: JoinChurchDto) {
+    return this.churchService.join(userId, dto);
   }
 
   @Patch('current')
   setCurrent(
-    @Req() request: AuthenticatedRequest,
+    @CurrentUser('id') userId: string,
     @Body('churchId', new ParseUUIDPipe()) churchId: string,
   ) {
-    return this.churchService.setCurrent(request.auth.session.userId, churchId);
+    return this.churchService.setCurrent(userId, churchId);
   }
 
   @Patch(':id')
   update(
-    @Req() request: AuthenticatedRequest,
+    @CurrentUser('id') userId: string,
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateChurchDto,
   ) {
-    return this.churchService.update(request.auth.session.userId, id, dto);
+    return this.churchService.update(userId, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   remove(
-    @Req() request: AuthenticatedRequest,
+    @CurrentUser('id') userId: string,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    return this.churchService.remove(request.auth.session.userId, id);
+    return this.churchService.remove(userId, id);
   }
 }

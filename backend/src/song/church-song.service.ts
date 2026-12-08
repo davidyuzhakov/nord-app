@@ -4,13 +4,13 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
-import type { AuthUser } from '@/auth/auth.types';
+
 import { Prisma } from '@/generated/prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateSongDto } from './dto/create-song.dto';
 import { GetSongsDto } from './dto/get-songs.dto';
 import { UpdateSongDto } from './dto/update-song.dto';
+import { AuthUser } from '@/types';
 
 @Injectable()
 export class ChurchSongService {
@@ -49,20 +49,19 @@ export class ChurchSongService {
   }
 
   async create(churchId: string, dto: CreateSongDto, user: AuthUser) {
-    const song = await this.prisma.churchSong
-      .create({
-        data: {
-          churchId,
-          ...dto,
-          structure: dto.structure ?? Prisma.DbNull,
-        },
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const song = await this.prisma.churchSong.create({
+      data: {
+        churchId,
+        ...dto,
+        structure: dto.structure ?? Prisma.DbNull,
+      },
+    });
+
     this.logger.log({
-      message: 'Песня церкви создана',
+      message: `${user.fullName} создал песню "${song.name}" в церкви`,
       churchId,
       songId: song.id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return song;
   }
@@ -74,22 +73,21 @@ export class ChurchSongService {
     if (!source)
       throw new NotFoundException('Песня общего каталога не найдена');
 
-    const added = await this.prisma.churchSong
-      .createMany({
-        data: {
-          churchId,
-          sourceSongId,
-          name: source.name,
-          key: source.key,
-          bpm: source.bpm,
-          text: source.text,
-          audio: source.audio,
-          danceVideo: source.danceVideo,
-          structure: source.structure ?? Prisma.DbNull,
-        },
-        skipDuplicates: true,
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const added = await this.prisma.churchSong.createMany({
+      data: {
+        churchId,
+        sourceSongId,
+        name: source.name,
+        key: source.key,
+        bpm: source.bpm,
+        text: source.text,
+        audio: source.audio,
+        danceVideo: source.danceVideo,
+        structure: source.structure ?? Prisma.DbNull,
+      },
+      skipDuplicates: true,
+    });
+
     const song = await this.prisma.churchSong.findUnique({
       where: { churchId_sourceSongId: { churchId, sourceSongId } },
     });
@@ -98,11 +96,11 @@ export class ChurchSongService {
 
     if (added.count > 0) {
       this.logger.log({
-        message: 'Песня добавлена из общего каталога',
+        message: `${user.fullName} добавил песню "${song.name}" из общего каталога`,
         churchId,
         songId: song.id,
         sourceSongId,
-        user: { id: user.id, name: user.fullName },
+        userId: user.id,
       });
     }
     return song;
@@ -114,45 +112,33 @@ export class ChurchSongService {
     dto: UpdateSongDto,
     user: AuthUser,
   ) {
-    const song = await this.prisma.churchSong
-      .update({
-        where: { id, churchId },
-        data: {
-          ...dto,
-          structure: dto.structure === null ? Prisma.DbNull : dto.structure,
-        },
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const song = await this.prisma.churchSong.update({
+      where: { id, churchId },
+      data: {
+        ...dto,
+        structure: dto.structure === null ? Prisma.DbNull : dto.structure,
+      },
+    });
+
     this.logger.log({
-      message: 'Песня церкви изменена',
+      message: `${user.fullName} изменил песню "${song.name}" в церкви`,
       churchId,
       songId: song.id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return song;
   }
 
   async remove(churchId: string, id: number, user: AuthUser) {
-    const song = await this.prisma.churchSong
-      .delete({
-        where: { id, churchId },
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const song = await this.prisma.churchSong.delete({
+      where: { id, churchId },
+    });
     this.logger.log({
-      message: 'Песня церкви удалена',
+      message: `${user.fullName} удалил песню "${song.name}" из церкви`,
       churchId,
       songId: song.id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return song;
-  }
-
-  private handleError(error: unknown): never {
-    if (!(error instanceof PrismaClientKnownRequestError)) throw error;
-    if (error.code === 'P2025') throw new NotFoundException('Песня не найдена');
-    if (error.code === 'P2003' || error.code === 'P2034') {
-      throw new ConflictException('Данные изменились. Повторите операцию');
-    }
-    throw error;
   }
 }

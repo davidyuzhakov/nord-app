@@ -1,28 +1,22 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  InternalServerErrorException,
   Patch,
   Post,
   Req,
   Res,
-  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthRequestGuard } from './auth-request.guard';
 import { AuthService } from './auth.service';
-import type { AuthenticatedRequest, AuthUser } from './auth.types';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import {
-  clearSessionCookie,
-  getSessionToken,
-  setSessionCookie,
-} from './session-cookie';
+import { LoginDto, RegisterDto, UpdateMeDto } from './dto/auth.dto';
+import { CurrentUser } from './decorators/current-user.decorator';
 import { SessionGuard } from './session.guard';
 
 @Controller('auth')
@@ -31,67 +25,71 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(
-    @Body() dto: RegisterDto,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthUser> {
-    const { user, token, expiresAt } = await this.authService.register(
-      dto,
-      getSessionToken(request),
-    );
-    setSessionCookie(response, token, expiresAt);
+  async register(@Body() dto: RegisterDto, @Req() req: Request) {
+    const user = await this.authService.register(dto);
+    await this.createSession(req, user.id);
+
     return user;
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(
-    @Body() dto: LoginDto,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthUser> {
-    const { user, token, expiresAt } = await this.authService.login(
-      dto,
-      getSessionToken(request),
-    );
-    setSessionCookie(response, token, expiresAt);
+  async login(@Body() dto: LoginDto, @Req() req: Request) {
+    const user = await this.authService.login(dto);
+    await this.createSession(req, user.id);
+
     return user;
   }
 
   @Get('me')
   @UseGuards(SessionGuard)
-  async me(
-    @Req() request: AuthenticatedRequest,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthUser> {
-    const { token, session } = request.auth;
-    const expiresAt = await this.authService.renewSession(session);
-    if (!expiresAt) {
-      clearSessionCookie(response);
-      throw new UnauthorizedException('Сессия недействительна');
-    }
-
-    setSessionCookie(response, token, expiresAt);
-    return session.user;
+  async getMe(@CurrentUser('id') userId: string) {
+    return this.authService.getMe(userId);
   }
 
   @Patch('me')
   @UseGuards(SessionGuard)
-  updateMe(
-    @Req() request: AuthenticatedRequest,
-    @Body() dto: UpdateUserDto,
-  ): Promise<AuthUser> {
-    return this.authService.updateUser(request.auth.session.userId, dto);
+  updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateMeDto) {
+    return this.authService.updateMe(userId, dto);
+  }
+
+  @Delete('me')
+  @UseGuards(SessionGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteMe(@CurrentUser('id') userId: string) {
+    return this.authService.deleteMe(userId);
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
-    await this.authService.logout(getSessionToken(request));
-    clearSessionCookie(response);
+    await new Promise<void>((resolve, reject) => {
+      req.session.destroy((err) => {
+        if (err)
+          reject(
+            new InternalServerErrorException('Не удалось выйти из аккаунта'),
+          );
+        else resolve();
+      });
+    });
+
+    res.clearCookie('connect.sid');
+  }
+
+  private async createSession(req: Request, userId: string) {
+    await new Promise<void>((resolve, reject) => {
+      req.session.regenerate((err) => {
+        if (err) {
+          reject(new InternalServerErrorException('Не удалось создать сессию'));
+        } else {
+          resolve();
+        }
+      });
+    });
+
+    req.session.userId = userId;
   }
 }

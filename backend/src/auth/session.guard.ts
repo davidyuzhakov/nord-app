@@ -1,30 +1,38 @@
+import { PrismaService } from '@/prisma/prisma.service';
 import {
   CanActivate,
   ExecutionContext,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Response } from 'express';
-import { AuthService } from './auth.service';
-import type { AuthenticatedRequest } from './auth.types';
-import { clearSessionCookie, getSessionToken } from './session-cookie';
+import { Request } from 'express';
 
 @Injectable()
 export class SessionGuard implements CanActivate {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    const http = context.switchToHttp();
-    const request = http.getRequest<AuthenticatedRequest>();
-    const token = getSessionToken(request);
-    const session = token ? await this.authService.findSession(token) : null;
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const request = ctx.switchToHttp().getRequest<Request>();
 
-    if (!token || !session) {
-      clearSessionCookie(http.getResponse<Response>());
-      throw new UnauthorizedException('Сессия недействительна');
+    if (!request.session?.userId) {
+      throw new UnauthorizedException('Требуется авторизация');
     }
 
-    request.auth = { token, session };
+    const user = await this.prisma.user.findUnique({
+      where: { id: request.session.userId },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        activeChurchId: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Пользователь не найден');
+    }
+
+    request.user = user;
     return true;
   }
 }

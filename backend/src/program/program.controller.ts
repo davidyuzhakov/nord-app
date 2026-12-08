@@ -10,14 +10,16 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { AuthRequestGuard } from '@/auth/auth-request.guard';
 import { SessionGuard } from '@/auth/session.guard';
 import { ActiveChurchGuard } from '@/church/active-church.guard';
-import type { ActiveChurchRequest } from '@/church/church.types';
 import { ProgramService } from './program.service';
 import { CreateProgramDto } from './dto/create-program.dto';
 import { UpdateProgramDto } from './dto/update-program.dto';
 import { UpdateProgramSongDto } from './dto/update-program-song.dto';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import { AuthUser } from '@/types';
 
 @Controller('program')
 @UseGuards(AuthRequestGuard, SessionGuard, ActiveChurchGuard)
@@ -26,77 +28,74 @@ export class ProgramController {
 
   @Post()
   create(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Body() createProgramDto: CreateProgramDto,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.programService.create(
-      request.churchId,
+      request.churchId!,
       createProgramDto,
-      request.auth.session.user,
+      user,
     );
   }
 
   @Get()
-  findAll(@Req() request: ActiveChurchRequest) {
-    return this.programService.findAll(request.churchId);
+  findAll(@Req() request: Request) {
+    return this.programService.findAll(request.churchId!);
   }
 
   @Get(':id')
-  findOne(
-    @Req() request: ActiveChurchRequest,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
-    return this.programService.findOne(request.churchId, id);
+  findOne(@Req() request: Request, @Param('id', ParseIntPipe) id: number) {
+    return this.programService.findOne(request.churchId!, id);
   }
 
   @Get(':id/songs/:songId')
   findProgramSong(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
     @Param('songId', ParseIntPipe) songId: number,
   ) {
-    return this.programService.findProgramSong(request.churchId, id, songId);
+    return this.programService.findProgramSong(request.churchId!, id, songId);
   }
 
   @Patch(':id')
   update(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProgramDto: UpdateProgramDto,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.programService.update(
-      request.churchId,
+      request.churchId!,
       id,
       updateProgramDto,
-      request.auth.session.user,
+      user,
     );
   }
 
   @Patch(':id/songs/:songId')
   updateProgramSong(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
     @Param('songId', ParseIntPipe) songId: number,
     @Body() dto: UpdateProgramSongDto,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.programService.updateProgramSong(
-      request.churchId,
+      request.churchId!,
       id,
       songId,
       dto,
-      request.auth.session.user,
+      user,
     );
   }
 
   @Delete(':id')
   remove(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.programService.remove(
-      request.churchId,
-      id,
-      request.auth.session.user,
-    );
+    return this.programService.remove(request.churchId!, id, user);
   }
 }

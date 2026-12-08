@@ -11,14 +11,16 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { AuthRequestGuard } from '@/auth/auth-request.guard';
 import { SessionGuard } from '@/auth/session.guard';
 import { ActiveChurchGuard } from '@/church/active-church.guard';
-import type { ActiveChurchRequest } from '@/church/church.types';
 import { ChurchSongService } from './church-song.service';
 import { CreateSongDto } from './dto/create-song.dto';
 import { GetSongsDto } from './dto/get-songs.dto';
 import { UpdateSongDto } from './dto/update-song.dto';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import { AuthUser } from '@/types';
 
 @Controller('church-song')
 @UseGuards(AuthRequestGuard, SessionGuard, ActiveChurchGuard)
@@ -26,62 +28,53 @@ export class ChurchSongController {
   constructor(private readonly churchSongService: ChurchSongService) {}
 
   @Get()
-  findAll(@Req() request: ActiveChurchRequest, @Query() dto: GetSongsDto) {
-    return this.churchSongService.findAll(request.churchId, dto);
+  findAll(@Req() request: Request, @Query() dto: GetSongsDto) {
+    return this.churchSongService.findAll(request.churchId!, dto);
   }
 
   @Get(':id')
-  findOne(
-    @Req() request: ActiveChurchRequest,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
-    return this.churchSongService.findOne(request.churchId, id);
+  findOne(@Req() request: Request, @Param('id', ParseIntPipe) id: number) {
+    return this.churchSongService.findOne(request.churchId!, id);
   }
 
   @Post()
-  create(@Req() request: ActiveChurchRequest, @Body() dto: CreateSongDto) {
-    return this.churchSongService.create(
-      request.churchId,
-      dto,
-      request.auth.session.user,
-    );
+  create(
+    @Req() request: Request,
+    @Body() dto: CreateSongDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.churchSongService.create(request.churchId!, dto, user);
   }
 
   @Post('from-catalog/:songId')
   addFromCatalog(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('songId', ParseIntPipe) songId: number,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.churchSongService.addFromCatalog(
-      request.churchId,
+      request.churchId!,
       songId,
-      request.auth.session.user,
+      user,
     );
   }
 
   @Patch(':id')
   update(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateSongDto,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.churchSongService.update(
-      request.churchId,
-      id,
-      dto,
-      request.auth.session.user,
-    );
+    return this.churchSongService.update(request.churchId!, id, dto, user);
   }
 
   @Delete(':id')
   remove(
-    @Req() request: ActiveChurchRequest,
+    @Req() request: Request,
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.churchSongService.remove(
-      request.churchId,
-      id,
-      request.auth.session.user,
-    );
+    return this.churchSongService.remove(request.churchId!, id, user);
   }
 }

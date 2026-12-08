@@ -1,17 +1,10 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
-import type { AuthUser } from '@/auth/auth.types';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@/generated/prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateProgramDto } from './dto/create-program.dto';
 import { UpdateProgramDto } from './dto/update-program.dto';
 import { UpdateProgramSongDto } from './dto/update-program-song.dto';
+import { AuthUser } from '@/types';
 
 @Injectable()
 export class ProgramService {
@@ -27,28 +20,26 @@ export class ProgramService {
   };
 
   async create(churchId: string, dto: CreateProgramDto, user: AuthUser) {
-    const program = await this.prisma.program
-      .create({
-        data: {
-          church: { connect: { id: churchId } },
-          name: dto.name,
-          date: new Date(dto.date),
-          songs: {
-            create: dto.songsId.map((songId, index) => ({
-              song: { connect: { id: songId, churchId } },
-              order: index + 1,
-            })),
-          },
+    const program = await this.prisma.program.create({
+      data: {
+        church: { connect: { id: churchId } },
+        name: dto.name,
+        date: new Date(dto.date),
+        songs: {
+          create: dto.songsId.map((songId, index) => ({
+            song: { connect: { id: songId, churchId } },
+            order: index + 1,
+          })),
         },
-        include: this.programInclude,
-      })
-      .catch((error: unknown) => this.handleError(error));
+      },
+      include: this.programInclude,
+    });
 
     this.logger.log({
-      message: 'Программа создана',
+      message: `${user.fullName} создал программу "${program.name}"`,
       churchId,
       programId: program.id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return program;
   }
@@ -76,47 +67,45 @@ export class ProgramService {
     dto: UpdateProgramDto,
     user: AuthUser,
   ) {
-    const updatedProgram = await this.prisma
-      .$transaction(
-        async (tx) => {
-          const program = await tx.program.findUnique({
-            where: { id, churchId },
-            include: { songs: true },
-          });
-          if (!program) throw new NotFoundException('Программа не найдена');
-          const data: Prisma.ProgramUpdateInput = {
-            name: dto.name ?? undefined,
-            date: dto.date ?? undefined,
-            isArchived: dto.isArchived ?? undefined,
-            isFavorite: dto.isFavorite ?? undefined,
+    const updatedProgram = await this.prisma.$transaction(
+      async (tx) => {
+        const program = await tx.program.findUnique({
+          where: { id, churchId },
+          include: { songs: true },
+        });
+        if (!program) throw new NotFoundException('Программа не найдена');
+        const data: Prisma.ProgramUpdateInput = {
+          name: dto.name ?? undefined,
+          date: dto.date ?? undefined,
+          isArchived: dto.isArchived ?? undefined,
+          isFavorite: dto.isFavorite ?? undefined,
+        };
+
+        if (dto.songsId != null) {
+          data.songs = {
+            deleteMany: {},
+            create: dto.songsId.map((songId, index) => ({
+              song: { connect: { id: songId, churchId } },
+              order: index + 1,
+              key: program.songs.find((song) => song.songId === songId)?.key,
+            })),
           };
+        }
 
-          if (dto.songsId != null) {
-            data.songs = {
-              deleteMany: {},
-              create: dto.songsId.map((songId, index) => ({
-                song: { connect: { id: songId, churchId } },
-                order: index + 1,
-                key: program.songs.find((song) => song.songId === songId)?.key,
-              })),
-            };
-          }
-
-          return tx.program.update({
-            where: { id, churchId },
-            data,
-            include: this.programInclude,
-          });
-        },
-        { isolationLevel: 'Serializable' },
-      )
-      .catch((error: unknown) => this.handleError(error));
+        return tx.program.update({
+          where: { id, churchId },
+          data,
+          include: this.programInclude,
+        });
+      },
+      { isolationLevel: 'Serializable' },
+    );
 
     this.logger.log({
-      message: 'Программа изменена',
+      message: `${user.fullName} изменил программу "${updatedProgram.name}"`,
       churchId,
       programId: id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return updatedProgram;
   }
@@ -141,55 +130,36 @@ export class ProgramService {
     dto: UpdateProgramSongDto,
     user: AuthUser,
   ) {
-    const programSong = await this.prisma.programSong
-      .update({
-        where: {
-          programId_songId: { programId, songId },
-          program: { churchId },
-        },
-        data: { key: dto.key, order: dto.order ?? undefined },
-        include: { song: true },
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const programSong = await this.prisma.programSong.update({
+      where: {
+        programId_songId: { programId, songId },
+        program: { churchId },
+      },
+      data: { key: dto.key, order: dto.order ?? undefined },
+      include: { song: true },
+    });
 
     this.logger.log({
-      message: 'Песня в программе изменена',
+      message: `${user.fullName} изменил песню "${programSong.song.name}" в программе`,
       churchId,
       programId,
       songId,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return programSong;
   }
 
   async remove(churchId: string, id: number, user: AuthUser) {
-    const program = await this.prisma.program
-      .delete({
-        where: { id, churchId },
-      })
-      .catch((error: unknown) => this.handleError(error));
+    const program = await this.prisma.program.delete({
+      where: { id, churchId },
+    });
+
     this.logger.log({
-      message: 'Программа удалена',
+      message: `${user.fullName} удалил программу "${program.name}"`,
       churchId,
       programId: id,
-      user: { id: user.id, name: user.fullName },
+      userId: user.id,
     });
     return program;
-  }
-
-  private handleError(error: unknown): never {
-    if (!(error instanceof PrismaClientKnownRequestError)) throw error;
-    if (error.code === 'P2002') {
-      throw new BadRequestException('Такая песня уже есть в программе');
-    }
-    if (error.code === 'P2025') {
-      throw new NotFoundException(
-        'Программа или песня не найдена в выбранной церкви',
-      );
-    }
-    if (error.code === 'P2003' || error.code === 'P2034') {
-      throw new ConflictException('Данные изменились. Повторите операцию');
-    }
-    throw error;
   }
 }
