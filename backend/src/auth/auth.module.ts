@@ -4,9 +4,10 @@ import { AuthController } from './auth.controller';
 import { AuthRequestGuard } from './auth-request.guard';
 import { AuthService } from './auth.service';
 import { SessionGuard } from './session.guard';
+import { MailModule } from './mail.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, MailModule],
   controllers: [AuthController],
   providers: [AuthService, AuthRequestGuard, SessionGuard],
   exports: [AuthService, AuthRequestGuard, SessionGuard],

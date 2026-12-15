@@ -15,7 +15,12 @@ import {
 import type { Request, Response } from 'express';
 import { AuthRequestGuard } from './auth-request.guard';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto, UpdateMeDto } from './dto/auth.dto';
+import {
+  ForgotPasswordDto,
+  LoginDto,
+  RegisterDto,
+  UpdateMeDto,
+} from './dto/auth.dto';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { SessionGuard } from './session.guard';
 
@@ -77,6 +82,12 @@ export class AuthController {
     });
 
     res.clearCookie('connect.sid');
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto.email);
   }
 
   private async createSession(req: Request, userId: string) {

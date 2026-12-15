@@ -13,14 +13,15 @@ datasource db {
 }
 
 model User {
-  id                String         @id @default(uuid()) @db.Uuid
-  email             String         @unique
-  passwordHash      String
-  fullName          String
-  activeChurchId    String?        @db.Uuid
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  churchMemberships ChurchMember[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique
+  passwordHash        String
+  fullName            String
+  activeChurchId      String?              @db.Uuid
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  churchMemberships   ChurchMember[]
+  passwordResetTokens PasswordResetToken[]
 
   createdChurches Church[] @relation("creater")
   activeChurch    Church?  @relation("current", fields: [activeChurchId], references: [id], onDelete: SetNull)
@@ -32,6 +33,16 @@ model Session {
   expire DateTime @db.Timestamp(6)
 
   @@index([expire])
+}
+
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
 }
 
 model Church {

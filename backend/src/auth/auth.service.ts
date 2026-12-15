@@ -7,10 +7,16 @@ import {
 import * as argon2 from 'argon2';
 import { PrismaService } from '@/prisma/prisma.service';
 import { LoginDto, RegisterDto, UpdateMeDto } from './dto/auth.dto';
+import { createHash, randomBytes } from 'node:crypto';
+import { getFrontendOrigin } from './auth.config';
+import { MailService } from './mail.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mailService: MailService,
+  ) {}
 
   async register(dto: RegisterDto) {
     const existingUser = await this.prisma.user.findUnique({
@@ -96,5 +102,40 @@ export class AuthService {
     if (!id) {
       throw new NotFoundException('Пользователь не найден');
     }
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email: email } });
+
+    if (!user) throw new NotFoundException('Нет пользователя с таким email');
+
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = this.hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.deleteMany({
+        where: { userId: user.id },
+      }),
+      this.prisma.passwordResetToken.create({
+        data: {
+          tokenHash,
+          expiresAt,
+          userId: user.id,
+        },
+      }),
+    ]);
+
+    const resetUrl = new URL('/reset-password', getFrontendOrigin());
+    resetUrl.searchParams.set('token', rawToken);
+
+    await this.mailService.sendPasswordResetEmail(
+      user.email,
+      resetUrl.toString(),
+    );
+  }
+
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 }

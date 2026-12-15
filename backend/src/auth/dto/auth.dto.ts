@@ -1,6 +1,6 @@
 import { PickType } from '@nestjs/mapped-types';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length } from 'class-validator';
+import { IsEmail, IsString, Length, Matches } from 'class-validator';
 
 export class LoginDto {
   @Transform(({ value }) =>
@@ -25,3 +25,21 @@ export class RegisterDto extends LoginDto {
 }
 
 export class UpdateMeDto extends PickType(RegisterDto, ['fullName'] as const) {}
+
+export class ForgotPasswordDto extends PickType(RegisterDto, [
+  'email',
+] as const) {}
+
+export class ResetPasswordDto {
+  @IsString()
+  @Matches(/^[a-f0-9]{64}$/i, {
+    message: 'Ссылка недействительна или истекла',
+  })
+  token!: string;
+
+  @IsString()
+  @Length(8, 128, {
+    message: 'Пароль должен содержать от 8 до 128 символов',
+  })
+  newPassword!: string;
+}
