@@ -11,6 +11,8 @@
   - Added the required column `sid` to the `Session` table without a default value. This is not possible if the table is not empty.
 
 */
+TRUNCATE TABLE "Session";
+
 -- DropForeignKey
 ALTER TABLE "Session" DROP CONSTRAINT "Session_userId_fkey";
 

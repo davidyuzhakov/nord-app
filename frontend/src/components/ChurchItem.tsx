@@ -152,7 +152,7 @@ export function ChurchItem({
               </Badge>
             )}
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>Вы {isCreator ? 'cоздатель' : 'участник'}</span>
             {memberCount !== undefined && (
               <span
