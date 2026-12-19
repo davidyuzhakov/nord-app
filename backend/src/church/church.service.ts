@@ -123,7 +123,6 @@ export class ChurchService {
 
   remove(userId: string, churchId: string) {
     return this.runTransaction(async (tx) => {
-      // Prevent new selections of this church while its current users are moved.
       await tx.$queryRaw`
         SELECT "id" FROM "Church" WHERE "id" = ${churchId}::uuid FOR UPDATE
       `;

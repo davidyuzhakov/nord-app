@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -24,7 +25,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new BadRequestException('Этот email уже зарегистрирован');
+      throw new ConflictException('Этот email уже зарегистрирован');
     }
 
     const passwordHash = await argon2.hash(dto.password, {
@@ -107,7 +108,7 @@ export class AuthService {
   async forgotPassword(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email: email } });
 
-    if (!user) throw new NotFoundException('Нет пользователя с таким email');
+    if (!user) return;
 
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(rawToken);
@@ -133,6 +134,46 @@ export class AuthService {
       user.email,
       resetUrl.toString(),
     );
+  }
+
+  async resetPassword(newPassword: string, token: string) {
+    const tokenHash = this.hashToken(token);
+    const resetToken = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!resetToken || resetToken.expiresAt.getTime() <= Date.now()) {
+      if (resetToken) {
+        await this.prisma.passwordResetToken.delete({ where: { tokenHash } });
+      }
+
+      throw new BadRequestException(
+        'Ссылка для сброса пароля недействительна или устарела',
+      );
+    }
+
+    const passwordHash = await argon2.hash(newPassword, {
+      type: argon2.argon2id,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.deleteMany({
+        where: { userId: resetToken.userId },
+      }),
+      this.prisma.user.update({
+        where: { id: resetToken.userId },
+        data: {
+          passwordHash,
+        },
+      }),
+      this.prisma.$executeRaw`
+        DELETE FROM "Session"
+        WHERE sess->>'userId' = ${resetToken.userId}
+      `,
+    ]);
   }
 
   private hashToken(token: string): string {
