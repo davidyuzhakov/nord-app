@@ -1,64 +1,27 @@
-import { AuthField } from '@/components/AuthField';
+import { ForgotPasswordForm } from '@/components/ForgotPasswordForm';
+import { LoginForm } from '@/components/LoginForm';
 import { Logo } from '@/components/Logo';
+import { RegisterForm } from '@/components/RegisterForm';
+import { ResetPasswordForm } from '@/components/ResetPasswordForm';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { updateMode } from '@/store/reducers/settingsSlice';
-import { loginUser, registerUser } from '@/store/reducers/userSlice';
-import {
-  EyeIcon,
-  EyeOffIcon,
-  LockKeyholeIcon,
-  MailIcon,
-  MoonStarIcon,
-  SunIcon,
-  UserRoundIcon,
-} from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { MoonStarIcon, SunIcon } from 'lucide-react';
 import { Navigate, NavLink, useLocation } from 'react-router-dom';
 
-export default function AuthPage({
-  variant,
-}: {
-  variant: 'login' | 'register';
-}) {
+type AuthVariant = 'login' | 'register' | 'forgot-password' | 'reset-password';
+
+export default function AuthPage({ variant }: { variant: AuthVariant }) {
   const mode = useAppSelector((state) => state.settings.mode);
-  const { current, loading, initialized } = useAppSelector(
-    (state) => state.user,
-  );
+  const { current, loading } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const location = useLocation();
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/';
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const isRegister = variant === 'register';
-  const isBusy = loading || !initialized;
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isBusy) return;
-
-    const formData = new FormData(event.currentTarget);
-    const credentials = {
-      email: String(formData.get('email') ?? '')
-        .trim()
-        .toLowerCase(),
-      password: String(formData.get('password') ?? ''),
-    };
-
-    if (isRegister) {
-      dispatch(
-        registerUser({
-          ...credentials,
-          fullName: String(formData.get('fullName') ?? '').trim(),
-        }),
-      );
-    } else {
-      dispatch(loginUser(credentials));
-    }
-  };
 
   if (current) return <Navigate to={redirectTo} replace />;
+
+  const isAuthTabsVisible = variant === 'login' || variant === 'register';
 
   return (
     <main className="relative isolate min-h-dvh">
@@ -89,110 +52,49 @@ export default function AuthPage({
         <section className="mx-auto my-auto w-full max-w-[440px] rounded-3xl border border-border/70 bg-background/80 p-6 backdrop-blur-sm sm:p-8">
           <Logo className="justify-center mb-7" size="lg" />
 
-          <nav className="mb-7 grid grid-cols-2 gap-1 border bg-muted/50 dark:bg-input/20 p-1 rounded-full">
-            {[
-              { to: '/login', label: 'Вход', active: !isRegister },
-              {
-                to: '/register',
-                label: 'Регистрация',
-                active: isRegister,
-              },
-            ].map(({ to, label, active }) => (
-              <Button
-                key={to}
-                asChild
-                variant="ghost"
-                className={cn(
-                  'h-10 rounded-full text-xs text-muted-foreground sm:text-sm hover:bg-transparent!',
-                  active &&
-                    'bg-muted text-foreground shadow-xs hover:bg-muted! dark:bg-primary/20 dark:text-primary dark:hover:bg-primary/10!',
-                )}
-              >
-                <NavLink
-                  to={to}
-                  state={{ from: redirectTo }}
-                  tabIndex={isBusy ? -1 : undefined}
-                  onClick={(event) => {
-                    if (isBusy) event.preventDefault();
-                  }}
+          {isAuthTabsVisible && (
+            <nav className="mb-7 grid grid-cols-2 gap-1 border bg-muted/50 dark:bg-input/20 p-1 rounded-full">
+              {[
+                { to: '/login', label: 'Вход', active: variant === 'login' },
+                {
+                  to: '/register',
+                  label: 'Регистрация',
+                  active: variant === 'register',
+                },
+              ].map(({ to, label, active }) => (
+                <Button
+                  key={to}
+                  asChild
+                  variant="ghost"
+                  className={cn(
+                    'h-10 rounded-full text-xs text-muted-foreground sm:text-sm hover:bg-transparent!',
+                    active &&
+                      'bg-muted text-foreground shadow-xs hover:bg-muted! dark:bg-primary/20 dark:text-primary dark:hover:bg-primary/10!',
+                  )}
                 >
-                  {label}
-                </NavLink>
-              </Button>
-            ))}
-          </nav>
+                  <NavLink
+                    to={to}
+                    state={{ from: redirectTo }}
+                    tabIndex={loading ? -1 : undefined}
+                    onClick={(event) => {
+                      if (loading) event.preventDefault();
+                    }}
+                  >
+                    {label}
+                  </NavLink>
+                </Button>
+              ))}
+            </nav>
+          )}
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {isRegister && (
-              <AuthField
-                id="auth-name"
-                name="fullName"
-                label="Фамилия и имя"
-                icon={UserRoundIcon}
-                type="text"
-                autoComplete="name"
-                placeholder="Иванов Иван"
-                minLength={5}
-                maxLength={100}
-                disabled={isBusy}
-                required
-              />
-            )}
-
-            <AuthField
-              id="auth-email"
-              name="email"
-              label="Email"
-              icon={MailIcon}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="name@example.com"
-              disabled={isBusy}
-              required
-            />
-
-            <AuthField
-              id="auth-password"
-              name="password"
-              label="Пароль"
-              icon={LockKeyholeIcon}
-              type={isPasswordVisible ? 'text' : 'password'}
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-              placeholder={isRegister ? 'Придумайте пароль' : 'Введите пароль'}
-              minLength={8}
-              maxLength={128}
-              description={isRegister ? 'Не менее 8 символов' : undefined}
-              className="pr-13"
-              disabled={isBusy}
-              required
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="absolute top-1/2 right-1 size-11 -translate-y-1/2 rounded-lg text-muted-foreground"
-                disabled={isBusy}
-                onClick={() => setIsPasswordVisible((visible) => !visible)}
-              >
-                {isPasswordVisible ? (
-                  <EyeOffIcon className="size-5" />
-                ) : (
-                  <EyeIcon className="size-5" />
-                )}
-              </Button>
-            </AuthField>
-
-            <Button
-              type="submit"
-              disabled={isBusy}
-              className="h-13 w-full rounded-xl font-semibold text-white shadow-lg shadow-primary/15 hover:bg-primary/90 active:scale-[0.98]"
-            >
-              {isBusy ? <Spinner /> : isRegister ? 'Создать аккаунт' : 'Войти'}
-            </Button>
-          </form>
+          {variant === 'login' && <LoginForm loading={loading} />}
+          {variant === 'register' && <RegisterForm loading={loading} />}
+          {variant === 'forgot-password' && (
+            <ForgotPasswordForm loading={loading} />
+          )}
+          {variant === 'reset-password' && (
+            <ResetPasswordForm loading={loading} />
+          )}
         </section>
 
         <footer className="shrink-0 text-center text-xs text-white/60">

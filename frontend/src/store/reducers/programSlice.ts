@@ -12,7 +12,7 @@ import {
   type UpdateProgramSongDto,
 } from '@/services/programService';
 import type { ChurchSong } from '@/models/Song';
-import { getAuthError } from '@/utils/getAuthError';
+import { getError } from '@/utils/getError';
 import {
   fetchCurrentUser,
   loginUser,
@@ -39,7 +39,7 @@ interface ProgramState {
 }
 interface ProgramThunkConfig {
   state: { program: ProgramState };
-  rejectValue: string;
+  rejectValue: string | null;
 }
 const initialState: ProgramState = {
   items: [],
@@ -79,7 +79,7 @@ export const fetchPrograms = createAsyncThunk<
       const programs = await programService.getAllPrograms(signal);
       return fulfillWithValue(programs, { fetchedAt: Date.now() });
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   {
@@ -102,7 +102,7 @@ export const fetchProgram = createAsyncThunk<
   try {
     return await programService.getProgram(id, signal);
   } catch (error) {
-    return rejectWithValue(getAuthError(error).messages.join('\n'));
+    return rejectWithValue(getError(error).messages ?? '');
   }
 });
 export const fetchProgramSong = createAsyncThunk<
@@ -115,7 +115,7 @@ export const fetchProgramSong = createAsyncThunk<
     try {
       return await programService.getProgramSong(programId, songId, signal);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
 );
@@ -129,7 +129,7 @@ export const createProgramThunk = createAsyncThunk<
     try {
       return await programService.createProgram(payload);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: canMutate },
@@ -144,7 +144,7 @@ export const updateProgramThunk = createAsyncThunk<
     try {
       return await programService.updateProgram(id, data);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: canMutate },
@@ -160,7 +160,7 @@ export const deleteProgramThunk = createAsyncThunk<
       await programService.deleteProgram(id);
       return id;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: canMutate },
@@ -175,7 +175,7 @@ export const updateProgramSongThunk = createAsyncThunk<
     try {
       return await programService.updateProgramSong(programId, songId, data);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: canMutate },

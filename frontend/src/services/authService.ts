@@ -15,6 +15,15 @@ export interface UpdateUserDto {
   fullName: string;
 }
 
+export interface ForgotPasswordDto {
+  email: string;
+}
+
+export interface ResetPasswordDto {
+  token: string;
+  newPassword: string;
+}
+
 const requestConfig = { timeout: 15000 };
 
 async function getCurrentUser() {
@@ -53,6 +62,20 @@ export const authService = {
   },
   login: (payload: LoginDto) => authenticate('/auth/login', payload),
   register: (payload: RegisterDto) => authenticate('/auth/register', payload),
+  forgotPassword: async ({ email }: ForgotPasswordDto) => {
+    await apiInstance.post<void>(
+      '/auth/forgot-password',
+      { email },
+      requestConfig,
+    );
+  },
+  resetPassword: async ({ token, newPassword }: ResetPasswordDto) => {
+    await apiInstance.post<void>(
+      '/auth/reset-password',
+      { token, newPassword },
+      requestConfig,
+    );
+  },
   logout: async () => {
     await apiInstance.post<void>('/auth/logout', undefined, requestConfig);
   },

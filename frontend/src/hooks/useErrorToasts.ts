@@ -18,7 +18,7 @@ interface ErrorSource {
 
 const errorSources: ErrorSource[] = [
   {
-    selectError: (state) => state.user.error?.messages.join('\n') ?? null,
+    selectError: (state) => state.user.error?.messages ?? null,
     clearError: clearUserError,
   },
   {

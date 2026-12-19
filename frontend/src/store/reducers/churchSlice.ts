@@ -5,7 +5,7 @@ import {
   type CreateChurchDto,
   type UpdateChurchDto,
 } from '@/services/churchService';
-import { getAuthError } from '@/utils/getAuthError';
+import { getError } from '@/utils/getError';
 import {
   fetchCurrentUser,
   loginUser,
@@ -28,7 +28,7 @@ interface ChurchState {
 
 interface ChurchThunkConfig {
   state: { church: ChurchState };
-  rejectValue: string;
+  rejectValue: string | null;
 }
 
 const initialState: ChurchState = {
@@ -53,7 +53,7 @@ export const fetchChurches = createAsyncThunk<
     try {
       return await churchService.getAllChurches();
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -67,7 +67,7 @@ export const fetchChurchInvite = createAsyncThunk<
   try {
     return await churchService.getChurchInvite(inviteToken, signal);
   } catch (error) {
-    return rejectWithValue(getAuthError(error).messages.join('\n'));
+    return rejectWithValue(getError(error).messages ?? '');
   }
 });
 
@@ -85,7 +85,7 @@ export const createChurchThunk = createAsyncThunk<
       }
       return church;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -105,7 +105,7 @@ export const joinChurchThunk = createAsyncThunk<
       }
       return church;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -125,7 +125,7 @@ export const switchChurchThunk = createAsyncThunk<
       }
       return activeChurchId;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -141,7 +141,7 @@ export const updateChurchThunk = createAsyncThunk<
     try {
       return await churchService.updateChurch(id, data);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -161,7 +161,7 @@ export const deleteChurchThunk = createAsyncThunk<
       }
       return churchId;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },

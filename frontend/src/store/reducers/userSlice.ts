@@ -7,28 +7,28 @@ import {
 import type { User } from '@/models/User';
 import {
   authService,
+  type ForgotPasswordDto,
   type LoginDto,
   type RegisterDto,
+  type ResetPasswordDto,
   type UpdateUserDto,
 } from '@/services/authService';
-import { getAuthError, type AuthError } from '@/utils/getAuthError';
+import { getError, type Error } from '@/utils/getError';
 
 interface UserState {
   current: User | null;
   loading: boolean;
-  initialized: boolean;
-  error: AuthError | null;
+  error: Error | null;
 }
 
 interface UserThunkConfig {
   state: { user: UserState };
-  rejectValue: AuthError;
+  rejectValue: Error;
 }
 
 const initialState: UserState = {
   current: null,
-  loading: false,
-  initialized: false,
+  loading: true,
   error: null,
 };
 
@@ -36,21 +36,15 @@ export const fetchCurrentUser = createAsyncThunk<
   User | null,
   void,
   UserThunkConfig
->(
-  'user/fetchCurrent',
-  async (_, { rejectWithValue }) => {
-    try {
-      return await authService.me();
-    } catch (error) {
-      const authError = getAuthError(error);
-      if (authError.status === 401) return null;
-      return rejectWithValue(authError);
-    }
-  },
-  {
-    condition: (_, { getState }) => !getState().user.loading,
-  },
-);
+>('user/fetchCurrent', async (_, { rejectWithValue }) => {
+  try {
+    return await authService.me();
+  } catch (error) {
+    const authError = getError(error);
+    if (authError.status === 401) return null;
+    return rejectWithValue(authError);
+  }
+});
 
 export const loginUser = createAsyncThunk<User, LoginDto, UserThunkConfig>(
   'user/login',
@@ -58,27 +52,47 @@ export const loginUser = createAsyncThunk<User, LoginDto, UserThunkConfig>(
     try {
       return await authService.login(payload);
     } catch (error) {
-      return rejectWithValue(getAuthError(error));
+      return rejectWithValue(getError(error));
     }
   },
-  { condition: (_, { getState }) => !getState().user.loading },
 );
 
 export const registerUser = createAsyncThunk<
   User,
   RegisterDto,
   UserThunkConfig
->(
-  'user/register',
-  async (payload, { rejectWithValue }) => {
-    try {
-      return await authService.register(payload);
-    } catch (error) {
-      return rejectWithValue(getAuthError(error));
-    }
-  },
-  { condition: (_, { getState }) => !getState().user.loading },
-);
+>('user/register', async (payload, { rejectWithValue }) => {
+  try {
+    return await authService.register(payload);
+  } catch (error) {
+    return rejectWithValue(getError(error));
+  }
+});
+
+export const forgotPasswordUser = createAsyncThunk<
+  void,
+  ForgotPasswordDto,
+  UserThunkConfig
+>('user/forgotPassword', async (payload, { rejectWithValue }) => {
+  try {
+    await authService.forgotPassword(payload);
+  } catch (error) {
+    console.log(getError(error));
+    return rejectWithValue(getError(error));
+  }
+});
+
+export const resetPasswordUser = createAsyncThunk<
+  void,
+  ResetPasswordDto,
+  UserThunkConfig
+>('user/resetPassword', async (payload, { rejectWithValue }) => {
+  try {
+    await authService.resetPassword(payload);
+  } catch (error) {
+    return rejectWithValue(getError(error));
+  }
+});
 
 export const updateUser = createAsyncThunk<
   User,
@@ -90,7 +104,7 @@ export const updateUser = createAsyncThunk<
     try {
       return await authService.updateMe(payload);
     } catch (error) {
-      return rejectWithValue(getAuthError(error));
+      return rejectWithValue(getError(error));
     }
   },
   { condition: (_, { getState }) => !getState().user.loading },
@@ -103,8 +117,7 @@ export const logoutUser = createAsyncThunk<null, void, UserThunkConfig>(
       await authService.logout();
       return null;
     } catch (error) {
-      const authError = getAuthError(error);
-      return rejectWithValue(authError);
+      return rejectWithValue(getError(error));
     }
   },
   {
@@ -132,6 +145,8 @@ export const userSlice = createSlice({
           registerUser.pending,
           updateUser.pending,
           logoutUser.pending,
+          forgotPasswordUser.pending,
+          resetPasswordUser.pending,
         ),
         (state) => {
           state.loading = true;
@@ -149,7 +164,12 @@ export const userSlice = createSlice({
         (state, action) => {
           state.current = action.payload;
           state.loading = false;
-          state.initialized = true;
+        },
+      )
+      .addMatcher(
+        isAnyOf(forgotPasswordUser.fulfilled, resetPasswordUser.fulfilled),
+        (state) => {
+          state.loading = false;
         },
       )
       .addMatcher(
@@ -159,11 +179,12 @@ export const userSlice = createSlice({
           registerUser.rejected,
           updateUser.rejected,
           logoutUser.rejected,
+          forgotPasswordUser.rejected,
+          resetPasswordUser.rejected,
         ),
         (state, action) => {
           state.loading = false;
-          state.initialized = true;
-          state.error = action.payload ?? getAuthError(action.error);
+          state.error = action.payload ?? getError(action.error);
         },
       );
   },

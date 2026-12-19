@@ -80,6 +80,16 @@ function App() {
             element={<AuthPage key="register" variant="register" />}
           />
           <Route
+            path="forgot-password"
+            element={
+              <AuthPage key="forgot-password" variant="forgot-password" />
+            }
+          />
+          <Route
+            path="reset-password"
+            element={<AuthPage key="reset-password" variant="reset-password" />}
+          />
+          <Route
             path="*"
             element={
               <div className="h-screen px-8 flex items-center justify-center">

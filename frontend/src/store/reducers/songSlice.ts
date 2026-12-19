@@ -8,7 +8,7 @@ import {
   type GetSongsParams,
   type SongReference,
 } from '@/services/songService';
-import { getAuthError } from '@/utils/getAuthError';
+import { getError } from '@/utils/getError';
 import {
   fetchCurrentUser,
   loginUser,
@@ -39,7 +39,7 @@ interface SongState {
 
 interface SongThunkConfig {
   state: { song: SongState };
-  rejectValue: string;
+  rejectValue: string | null;
 }
 
 const initialState: SongState = {
@@ -73,7 +73,7 @@ export const fetchSongs = createAsyncThunk<
       const songs = await songService.getAllSongs(params, signal);
       return fulfillWithValue(songs, { fetchedAt: Date.now() });
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   {
@@ -96,7 +96,7 @@ export const fetchSong = createAsyncThunk<
   try {
     return await songService.getSong(reference, signal);
   } catch (error) {
-    return rejectWithValue(getAuthError(error).messages.join('\n'));
+    return rejectWithValue(getError(error).messages ?? '');
   }
 });
 
@@ -110,7 +110,7 @@ export const createSongThunk = createAsyncThunk<
     try {
       return await songService.createSong(catalog, data);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().song.mutating },
@@ -126,7 +126,7 @@ export const addCatalogSongThunk = createAsyncThunk<
     try {
       return await songService.addFromCatalog(songId);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().song.mutating },
@@ -142,7 +142,7 @@ export const updateSongThunk = createAsyncThunk<
     try {
       return await songService.updateSong(reference, data);
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().song.mutating },
@@ -159,7 +159,7 @@ export const deleteSongThunk = createAsyncThunk<
       await songService.deleteSong(reference);
       return reference;
     } catch (error) {
-      return rejectWithValue(getAuthError(error).messages.join('\n'));
+      return rejectWithValue(getError(error).messages ?? '');
     }
   },
   { condition: (_, { getState }) => !getState().song.mutating },

@@ -3,10 +3,10 @@ import { useAppSelector } from '@/store/hooks';
 import { Loading } from './Loading';
 
 export function ProtectedRoute() {
-  const { current, initialized } = useAppSelector((state) => state.user);
+  const { current, loading } = useAppSelector((state) => state.user);
   const location = useLocation();
 
-  if (!initialized) return <Loading />;
+  if (loading && !current) return <Loading />;
 
   if (!current) {
     return (
