@@ -13,17 +13,17 @@ import {
   type ResetPasswordDto,
   type UpdateUserDto,
 } from '@/services/authService';
-import { getError, type Error } from '@/utils/getError';
+import { getError, type AppError } from '@/utils/getError';
 
 interface UserState {
   current: User | null;
   loading: boolean;
-  error: Error | null;
+  error: AppError | null;
 }
 
 interface UserThunkConfig {
   state: { user: UserState };
-  rejectValue: Error;
+  rejectValue: AppError;
 }
 
 const initialState: UserState = {
