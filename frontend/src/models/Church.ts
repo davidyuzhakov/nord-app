@@ -5,6 +5,7 @@ export interface Church {
   inviteToken: string;
   createdAt: string;
   updatedAt: string;
+  memberCount?: number;
 }
 
 export type ChurchInvite = Pick<Church, 'name'>;

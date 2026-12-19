@@ -65,8 +65,23 @@ export class AuthController {
   @Delete('me')
   @UseGuards(SessionGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteMe(@CurrentUser('id') userId: string) {
-    return this.authService.deleteMe(userId);
+  async deleteMe(
+    @CurrentUser('id') userId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.authService.deleteMe(userId);
+    await new Promise<void>((resolve, reject) => {
+      req.session.destroy((err) => {
+        if (err)
+          reject(
+            new InternalServerErrorException('Не удалось выйти из аккаунта'),
+          );
+        else resolve();
+      });
+    });
+
+    res.clearCookie('connect.sid');
   }
 
   @Post('logout')

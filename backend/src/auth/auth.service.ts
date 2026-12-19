@@ -2,7 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
@@ -96,13 +95,20 @@ export class AuthService {
   }
 
   async deleteMe(userId: string) {
-    const { id } = await this.prisma.user.delete({
-      where: { id: userId },
+    const church = await this.prisma.church.findFirst({
+      where: {
+        createdById: userId,
+      },
     });
 
-    if (!id) {
-      throw new NotFoundException('Пользователь не найден');
-    }
+    if (church)
+      throw new BadRequestException(
+        'Нельзя удалить аккаунт, пока вы являетесь создателем церкви',
+      );
+
+    await this.prisma.user.delete({
+      where: { id: userId },
+    });
   }
 
   async forgotPassword(email: string) {

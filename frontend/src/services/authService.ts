@@ -60,6 +60,9 @@ export const authService = {
     );
     return data;
   },
+  delete: async () => {
+    await apiInstance.delete('/auth/me', requestConfig);
+  },
   login: (payload: LoginDto) => authenticate('/auth/login', payload),
   register: (payload: RegisterDto) => authenticate('/auth/register', payload),
   forgotPassword: async ({ email }: ForgotPasswordDto) => {

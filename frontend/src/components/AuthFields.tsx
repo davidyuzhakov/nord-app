@@ -35,12 +35,12 @@ export function AuthField({
     <div className="space-y-2.5">
       <Label
         htmlFor={id}
-        className="text-xs font-semibold flex justify-between items-center"
+        className="text-xs font-semibold flex justify-between items-cente"
       >
         {label}
         {isForgotPassword && (
           <Link
-            className="text-muted-foreground hover:text-foreground duration-200 h-full"
+            className="text-muted-foreground hover:text-foreground duration-200 h-full focus:outline-none"
             to={'/forgot-password'}
           >
             Забыли пароль?

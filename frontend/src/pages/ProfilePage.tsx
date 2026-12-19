@@ -15,16 +15,18 @@ import {
   updateMode,
   updateSongFontSize,
 } from '@/store/reducers/settingsSlice';
-import { logoutUser, updateUser } from '@/store/reducers/userSlice';
+import { deleteUser, logoutUser, updateUser } from '@/store/reducers/userSlice';
 import {
   LogOutIcon,
   MinusIcon,
   PencilIcon,
   PlusIcon,
+  Trash2Icon,
   UserRoundIcon,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 export default function ProfilePage() {
   const dispatch = useAppDispatch();
@@ -41,6 +43,7 @@ export default function ProfilePage() {
   const [switchingChurchId, setSwitchingChurchId] = useState<string | null>(
     null,
   );
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   useEffect(() => {
     dispatch(fetchChurches());
@@ -69,8 +72,24 @@ export default function ProfilePage() {
   };
 
   const logoutHandler = () => {
-    if (window.confirm('Вы действительно хотите выйти из аккаунта?')) {
-      dispatch(logoutUser());
+    dispatch(logoutUser());
+  };
+
+  const deleteAccountHandler = async () => {
+    if (
+      loading ||
+      !user ||
+      !window.confirm('Удалить аккаунт? Это действие нельзя отменить.')
+    )
+      return;
+
+    setIsDeletingAccount(true);
+    const result = await dispatch(deleteUser());
+    if (deleteUser.fulfilled.match(result)) {
+      toast.success('Аккаунт успешно удален');
+      navigate('/login', { replace: true });
+    } else {
+      setIsDeletingAccount(false);
     }
   };
 
@@ -264,6 +283,7 @@ export default function ProfilePage() {
                 key={church.id}
                 id={church.id}
                 name={church.name}
+                memberCount={church.memberCount}
                 isCurrent={church.id === user?.activeChurchId}
                 isCreator={church.createdById === user?.id}
                 onSwitch={() => handleChurchSwitch(church.id)}
@@ -280,16 +300,28 @@ export default function ProfilePage() {
         )}
       </section>
 
-      <Button
-        type="button"
-        variant="destructive"
-        className="mr-0 w-full"
-        disabled={loading || churchesLoading}
-        onClick={logoutHandler}
-      >
-        {loading && !isEditOpen ? <Spinner /> : <LogOutIcon />}
-        Выйти из аккаунта
-      </Button>
+      <div className="flex w-full gap-2">
+        <Button
+          type="button"
+          variant="destructive"
+          className="flex-1"
+          disabled={loading || churchesLoading}
+          onClick={deleteAccountHandler}
+        >
+          {isDeletingAccount ? <Spinner /> : <Trash2Icon />}
+          Удалить аккаунт
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="flex-1"
+          disabled={loading || churchesLoading}
+          onClick={logoutHandler}
+        >
+          {loading && !isEditOpen ? <Spinner /> : <LogOutIcon />}
+          Выйти из аккаунта
+        </Button>
+      </div>
     </main>
   );
 }

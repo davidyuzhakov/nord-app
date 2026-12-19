@@ -110,6 +110,20 @@ export const updateUser = createAsyncThunk<
   { condition: (_, { getState }) => !getState().user.loading },
 );
 
+export const deleteUser = createAsyncThunk<void, void, UserThunkConfig>(
+  'user/delete',
+  async (_, { rejectWithValue }) => {
+    try {
+      await authService.delete();
+    } catch (error) {
+      return rejectWithValue(getError(error));
+    }
+  },
+  {
+    condition: (_, { getState }) => !getState().user.loading,
+  },
+);
+
 export const logoutUser = createAsyncThunk<null, void, UserThunkConfig>(
   'user/logout',
   async (_, { rejectWithValue }) => {
@@ -138,6 +152,11 @@ export const userSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(deleteUser.fulfilled, (state) => {
+        state.current = null;
+        state.loading = false;
+        state.error = null;
+      })
       .addMatcher(
         isAnyOf(
           fetchCurrentUser.pending,
@@ -147,6 +166,7 @@ export const userSlice = createSlice({
           logoutUser.pending,
           forgotPasswordUser.pending,
           resetPasswordUser.pending,
+          deleteUser.pending,
         ),
         (state) => {
           state.loading = true;
@@ -181,6 +201,7 @@ export const userSlice = createSlice({
           logoutUser.rejected,
           forgotPasswordUser.rejected,
           resetPasswordUser.rejected,
+          deleteUser.rejected,
         ),
         (state, action) => {
           state.loading = false;

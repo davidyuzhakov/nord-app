@@ -8,6 +8,7 @@ import {
 import { getError } from '@/utils/getError';
 import {
   fetchCurrentUser,
+  deleteUser,
   loginUser,
   logoutUser,
   registerUser,
@@ -53,7 +54,7 @@ export const fetchChurches = createAsyncThunk<
     try {
       return await churchService.getAllChurches();
     } catch (error) {
-      return rejectWithValue(getError(error).messages ?? '');
+      return rejectWithValue(getError(error).messages);
     }
   },
   { condition: (_, { getState }) => !getState().church.loading },
@@ -63,12 +64,8 @@ export const fetchChurchInvite = createAsyncThunk<
   ChurchInvite,
   string,
   ChurchThunkConfig
->('church/fetchInvite', async (inviteToken, { rejectWithValue, signal }) => {
-  try {
-    return await churchService.getChurchInvite(inviteToken, signal);
-  } catch (error) {
-    return rejectWithValue(getError(error).messages ?? '');
-  }
+>('church/fetchInvite', async (inviteToken, { signal }) => {
+  return await churchService.getChurchInvite(inviteToken, signal);
 });
 
 export const createChurchThunk = createAsyncThunk<
@@ -211,16 +208,13 @@ export const churchSlice = createSlice({
         if (state.inviteRequestId !== action.meta.requestId) return;
         state.inviteLoading = false;
         state.inviteRequestId = null;
-        if (!action.meta.aborted) {
-          state.inviteError =
-            action.payload ?? 'Не удалось загрузить приглашение.';
-        }
       })
       .addMatcher(
         isAnyOf(
           loginUser.fulfilled,
           registerUser.fulfilled,
           logoutUser.fulfilled,
+          deleteUser.fulfilled,
         ),
         () => initialState,
       )

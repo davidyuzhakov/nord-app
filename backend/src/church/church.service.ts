@@ -1,11 +1,9 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { randomBytes } from 'node:crypto';
 import type { Prisma } from '@/generated/prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -21,10 +19,17 @@ export class ChurchService {
     const memberships = await this.prisma.churchMember.findMany({
       where: { userId },
       orderBy: { joinedAt: 'asc' },
-      select: { church: true },
+      select: {
+        church: {
+          include: { _count: { select: { members: true } } },
+        },
+      },
     });
 
-    return memberships.map(({ church }) => church);
+    return memberships.map(({ church: { _count, ...church } }) => ({
+      ...church,
+      memberCount: _count.members,
+    }));
   }
 
   async findByInviteToken(inviteToken: string) {
@@ -40,7 +45,7 @@ export class ChurchService {
   }
 
   create(userId: string, dto: CreateChurchDto) {
-    return this.runTransaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const church = await tx.church.create({
         data: {
           name: dto.name,
@@ -49,6 +54,7 @@ export class ChurchService {
           members: { create: { userId } },
         },
       });
+
       await tx.user.update({
         where: { id: userId },
         data: { activeChurchId: church.id },
@@ -59,7 +65,7 @@ export class ChurchService {
   }
 
   join(userId: string, dto: JoinChurchDto) {
-    return this.runTransaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const church = await tx.church.findUnique({
         where: { inviteToken: dto.inviteToken },
       });
@@ -72,6 +78,7 @@ export class ChurchService {
         create: { userId, churchId: church.id },
         update: {},
       });
+
       await tx.user.update({
         where: { id: userId },
         data: { activeChurchId: church.id },
@@ -81,52 +88,59 @@ export class ChurchService {
     });
   }
 
-  setCurrent(userId: string, churchId: string) {
-    return this.runTransaction(async (tx) => {
-      await this.ensureExists(tx, userId, churchId);
-
-      return tx.user.update({
-        where: { id: userId },
-        data: { activeChurchId: churchId },
-        select: { activeChurchId: true },
-      });
+  async setCurrent(userId: string, churchId: string) {
+    const { count } = await this.prisma.user.updateMany({
+      where: {
+        id: userId,
+        churchMemberships: { some: { churchId } },
+      },
+      data: { activeChurchId: churchId },
     });
+
+    if (count === 0) {
+      throw new NotFoundException('Церковь не найдена');
+    }
+
+    return { activeChurchId: churchId };
   }
 
-  update(userId: string, churchId: string, dto: UpdateChurchDto) {
+  async update(userId: string, churchId: string, dto: UpdateChurchDto) {
     if (dto.name === undefined && dto.refreshInviteToken !== true) {
       throw new BadRequestException(
         'Укажите название или запросите обновление токена приглашения',
       );
     }
 
-    return this.runTransaction(async (tx) => {
-      const church = await this.ensureExists(tx, userId, churchId);
-      if (church.createdById !== userId) {
-        throw new ForbiddenException(
-          'Операция доступна только создателю церкви',
-        );
-      }
+    const church = await this.prisma.church.findFirst({
+      where: { id: churchId, members: { some: { userId } } },
+    });
+    if (!church) {
+      throw new NotFoundException('Церковь не найдена');
+    }
+    if (church.createdById !== userId) {
+      throw new ForbiddenException('Операция доступна только создателю церкви');
+    }
 
-      const data: Prisma.ChurchUpdateInput = {};
-      if (dto.name !== undefined) data.name = dto.name;
-      if (dto.refreshInviteToken) {
-        data.inviteToken = randomBytes(14).toString('base64url');
-      }
+    const data: Prisma.ChurchUpdateInput = {};
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.refreshInviteToken) {
+      data.inviteToken = randomBytes(14).toString('base64url');
+    }
 
-      return tx.church.update({
-        where: { id: churchId },
-        data,
-      });
+    return this.prisma.church.update({
+      where: { id: churchId },
+      data,
     });
   }
 
   remove(userId: string, churchId: string) {
-    return this.runTransaction(async (tx) => {
-      await tx.$queryRaw`
-        SELECT "id" FROM "Church" WHERE "id" = ${churchId}::uuid FOR UPDATE
-      `;
-      const church = await this.ensureExists(tx, userId, churchId);
+    return this.prisma.$transaction(async (tx) => {
+      const church = await tx.church.findFirst({
+        where: { id: churchId, members: { some: { userId } } },
+      });
+      if (!church) {
+        throw new NotFoundException('Церковь не найдена');
+      }
       if (church.createdById !== userId) {
         throw new ForbiddenException(
           'Операция доступна только создателю церкви',
@@ -147,8 +161,8 @@ export class ChurchService {
       });
 
       for (const user of currentUsers) {
-        await tx.user.updateMany({
-          where: { id: user.id, activeChurchId: churchId },
+        await tx.user.update({
+          where: { id: user.id },
           data: { activeChurchId: user.churchMemberships[0]?.churchId ?? null },
         });
       }
@@ -160,47 +174,5 @@ export class ChurchService {
         select: { activeChurchId: true },
       });
     });
-  }
-
-  private async ensureExists(
-    tx: Prisma.TransactionClient,
-    userId: string,
-    churchId: string,
-  ) {
-    const church = await tx.church.findFirst({
-      where: { id: churchId, members: { some: { userId } } },
-    });
-    if (!church) {
-      throw new NotFoundException('Церковь не найдена');
-    }
-
-    return church;
-  }
-
-  private async runTransaction<T>(
-    operation: (tx: Prisma.TransactionClient) => Promise<T>,
-  ): Promise<T> {
-    try {
-      return await this.prisma.$transaction(operation);
-    } catch (error) {
-      if (!(error instanceof PrismaClientKnownRequestError)) throw error;
-
-      const code = error.code === 'P2010' ? error.meta?.code : error.code;
-
-      switch (code) {
-        case 'P2002':
-        case 'P2003':
-        case 'P2014':
-        case 'P2025':
-        case 'P2034':
-        case '40001':
-        case '40P01':
-          throw new ConflictException(
-            'Не удалось выполнить операцию из-за конфликта данных',
-          );
-        default:
-          throw error;
-      }
-    }
   }
 }

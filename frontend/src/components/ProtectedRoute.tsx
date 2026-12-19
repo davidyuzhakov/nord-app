@@ -9,15 +9,12 @@ export function ProtectedRoute() {
   if (loading && !current) return <Loading />;
 
   if (!current) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{
-          from: `${location.pathname}${location.search}${location.hash}`,
-        }}
-      />
-    );
+    const from =
+      location.pathname === '/welcome'
+        ? '/'
+        : `${location.pathname}${location.search}${location.hash}`;
+
+    return <Navigate to="/login" replace state={{ from }} />;
   }
 
   const isOnboarding =

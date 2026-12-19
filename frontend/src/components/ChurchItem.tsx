@@ -7,6 +7,7 @@ import {
   LinkIcon,
   PencilIcon,
   RefreshCwIcon,
+  UsersRoundIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ import { Spinner } from './ui/spinner';
 interface ChurchItemProps {
   id: string;
   name: string;
+  memberCount?: number;
   isCurrent?: boolean;
   isCreator?: boolean;
   inviteUrl?: string;
@@ -36,6 +38,7 @@ interface ChurchItemProps {
 export function ChurchItem({
   id,
   name,
+  memberCount,
   isCurrent = false,
   isCreator = false,
   inviteUrl,
@@ -149,8 +152,17 @@ export function ChurchItem({
               </Badge>
             )}
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {isCreator ? 'Вы создатель' : 'Участник'}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span>Вы {isCreator ? 'cоздатель' : 'участник'}</span>
+            {memberCount !== undefined && (
+              <span
+                className="inline-flex items-center gap-1"
+                aria-label={`Количество участников церкви: ${memberCount}`}
+              >
+                <UsersRoundIcon className="size-3.5" aria-hidden="true" />
+                {memberCount}
+              </span>
+            )}
           </p>
         </div>
 

@@ -71,8 +71,6 @@ export default function MutationSongPage() {
     register,
     reset,
     handleSubmit,
-    getValues,
-    setValue,
     formState: { isSubmitting },
   } = useForm<FormState>({
     defaultValues: EMPTY_FORM_VALUES,
@@ -165,13 +163,6 @@ export default function MutationSongPage() {
 
   const handleKeyChange = (value: SetStateAction<KeyType>) => {
     const key = typeof value === 'function' ? value(songKey) : value;
-
-    if (editingSong?.programSong) {
-      setValue('text', transposeSongText(getValues('text'), songKey, key), {
-        shouldDirty: true,
-      });
-    }
-
     setSongKey(key);
   };
 
@@ -208,11 +199,12 @@ export default function MutationSongPage() {
       let text = data.text;
 
       if (programSong) {
-        const transposedText = transposeSongText(song.text, song.key, songKey);
+        const textKey = programSong.key ?? song.key;
+        const transposedText = transposeSongText(song.text, song.key, textKey);
         text =
           data.text === transposedText
             ? song.text
-            : transposeSongText(data.text, songKey, song.key);
+            : transposeSongText(data.text, textKey, song.key);
       }
 
       await dispatch(
@@ -341,6 +333,9 @@ export default function MutationSongPage() {
                 </Button>
               </div>
             </div>
+            <p className="text-xs text-muted-foreground">
+              При смене тональности аккорды не поменяются
+            </p>
             <div className="flex items-center gap-2">
               <Label className="text-third text-lg font-semibold leading-none">
                 BPM

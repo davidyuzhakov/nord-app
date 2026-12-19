@@ -82,18 +82,16 @@ export default function ConnectPage() {
           </>
         ) : (
           <>
-            <h1 id="connect-church-title" className="text-2xl font-semibold">
-              Не удалось загрузить приглашение
+            <h1
+              id="connect-church-title"
+              className="text-2xl font-semibold mb-2"
+            >
+              Ссылка недействительна
             </h1>
-            {inviteToken && (
-              <Button
-                type="button"
-                className="mt-7 h-12 w-full rounded-xl bg-white text-base font-semibold text-slate-950"
-                onClick={() => dispatch(fetchChurchInvite(inviteToken))}
-              >
-                Повторить
-              </Button>
-            )}
+            <p className="text-pretty text-sm text-white/70">
+              Ссылка приглашения недействительна или устарела. Попросите
+              администратора отправить новую ссылку
+            </p>
           </>
         )}
       </section>
