@@ -22,8 +22,6 @@ if (webApp) {
   webApp.ready();
 
   if (webApp.platform === 'ios' || webApp.platform === 'android') {
-    webApp.setHeaderColor('bg_color');
-
     if (webApp.isVersionAtLeast('8.0')) {
       if (!webApp.isFullscreen) {
         webApp.requestFullscreen();

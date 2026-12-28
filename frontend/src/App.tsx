@@ -34,10 +34,17 @@ function App() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (mode === 'night') {
-      document.body.classList.add('dark');
-    } else {
-      document.body.classList.remove('dark');
+    document.body.classList.toggle('dark', mode === 'night');
+
+    const webApp = window.Telegram?.WebApp;
+    if (
+      webApp &&
+      (webApp.platform === 'ios' || webApp.platform === 'android')
+    ) {
+      const backgroundColor = getComputedStyle(document.body)
+        .getPropertyValue('--background')
+        .trim();
+      if (backgroundColor) webApp.setHeaderColor(backgroundColor);
     }
   }, [mode]);
 
