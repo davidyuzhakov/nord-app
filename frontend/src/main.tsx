@@ -21,12 +21,16 @@ if (webApp) {
   document.body.classList.add('telegram-mini-app');
   webApp.ready();
 
-  if (webApp.isVersionAtLeast('8.0')) {
-    if (!webApp.isFullscreen) {
-      webApp.requestFullscreen();
+  if (webApp.platform === 'ios' || webApp.platform === 'android') {
+    webApp.setHeaderColor('bg_color');
+
+    if (webApp.isVersionAtLeast('8.0')) {
+      if (!webApp.isFullscreen) {
+        webApp.requestFullscreen();
+      }
+    } else {
+      webApp.expand();
     }
-  } else {
-    webApp.expand();
   }
 }
 
