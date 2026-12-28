@@ -15,6 +15,20 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
+const webApp = window.Telegram?.WebApp;
+
+if (webApp) {
+  webApp.ready();
+
+  if (webApp.isVersionAtLeast('8.0')) {
+    if (!webApp.isFullscreen) {
+      webApp.requestFullscreen();
+    }
+  } else {
+    webApp.expand();
+  }
+}
+
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>
     <Provider store={store}>
