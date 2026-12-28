@@ -18,6 +18,7 @@ window.addEventListener('vite:preloadError', (event) => {
 const webApp = window.Telegram?.WebApp;
 
 if (webApp) {
+  document.body.classList.add('telegram-mini-app');
   webApp.ready();
 
   if (webApp.isVersionAtLeast('8.0')) {
