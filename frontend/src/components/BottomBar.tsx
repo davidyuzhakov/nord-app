@@ -54,7 +54,6 @@ export function BottomBar() {
         bottomBar
         max-w-md
         mx-auto
-        test
         fixed bottom-3 left-2.5 right-2.5 z-1
         flex gap-0.5 justify-around items-center
         rounded-4xl p-0.5
