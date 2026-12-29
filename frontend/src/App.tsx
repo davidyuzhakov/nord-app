@@ -49,7 +49,7 @@ function App() {
   }, [mode]);
 
   return (
-    <div className="translate-z-0 h-[80vh]">
+    <div className="translate-z-0">
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<ProtectedRoute />}>
