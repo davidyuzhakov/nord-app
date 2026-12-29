@@ -51,6 +51,7 @@ export function BottomBar() {
   return (
     <ul
       className="
+        bottomBar
         max-w-md
         mx-auto
         test
