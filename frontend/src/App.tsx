@@ -49,7 +49,7 @@ function App() {
   }, [mode]);
 
   return (
-    <>
+    <div className="translate-z-0 h-[80vh]">
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<ProtectedRoute />}>
@@ -126,7 +126,7 @@ function App() {
         position="top-center"
         theme={mode === 'night' ? 'dark' : 'light'}
       />
-    </>
+    </div>
   );
 }
 

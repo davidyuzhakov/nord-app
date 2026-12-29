@@ -6,6 +6,7 @@ interface TelegramWebApp {
   readonly platform: string;
   ready(): void;
   expand(): void;
+  initData: string;
   setHeaderColor(color: string): void;
   requestFullscreen(): void;
   isVersionAtLeast(version: string): boolean;

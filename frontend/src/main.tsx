@@ -17,18 +17,16 @@ window.addEventListener('vite:preloadError', (event) => {
 
 const webApp = window.Telegram?.WebApp;
 
-if (webApp) {
+if (webApp?.initData) {
   document.body.classList.add('telegram-mini-app');
   webApp.ready();
 
-  if (webApp.platform === 'ios' || webApp.platform === 'android') {
-    if (webApp.isVersionAtLeast('8.0')) {
-      if (!webApp.isFullscreen) {
-        webApp.requestFullscreen();
-      }
-    } else {
-      webApp.expand();
+  if (webApp.isVersionAtLeast('8.0')) {
+    if (!webApp.isFullscreen) {
+      webApp.requestFullscreen();
     }
+  } else {
+    webApp.expand();
   }
 }
 

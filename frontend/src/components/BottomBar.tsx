@@ -51,7 +51,6 @@ export function BottomBar() {
   return (
     <ul
       className="
-        telegram-bottom-bar
         max-w-md
         mx-auto
         test
