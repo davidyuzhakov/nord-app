@@ -26,30 +26,30 @@ const styles = [
 
 const LiveModePage = () => {
   const { items, loading } = useAppSelector((state) => state.program);
-  const churchId = useAppSelector(
-    (state) => state.user.current?.activeChurchId,
-  );
   const dispatch = useAppDispatch();
   const programs = items.filter((item) => !item.isArchived);
 
+  const [loaded, setLoaded] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isOpen, setIsOpen] = useState(programs.length === 1 ? false : true);
+  const [isOpen, setIsOpen] = useState(
+    !loaded ? false : programs.length === 1 ? false : true,
+  );
   const [currentProgramId, setCurrentProgramId] = useState<number | null>(null);
   const currentProgram =
     programs.find((program) => program.id === currentProgramId) ?? programs[0];
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    setLoaded(false);
-    const request = dispatch(fetchPrograms());
-    request.then(() => {
-      if (active) setLoaded(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [dispatch, churchId]);
+    async function getProgram() {
+      try {
+        setLoaded(false);
+        dispatch(fetchPrograms());
+      } finally {
+        setLoaded(true);
+      }
+    }
+
+    getProgram();
+  }, [dispatch]);
 
   if (loading || !loaded) return <Loading />;
 
