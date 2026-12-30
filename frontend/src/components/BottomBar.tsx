@@ -51,14 +51,14 @@ export function BottomBar() {
   return (
     <ul
       className="
-        bottomBar
+        customBorderShadow
+        fixed-safe-bottom
         max-w-md
         mx-auto
         fixed bottom-3 left-2.5 right-2.5 z-1
         flex gap-0.5 justify-around items-center
         rounded-4xl p-0.5
         bg-secondary/60 backdrop-blur-xs
-        customBorderShadow
         dark:shadow-[0_0_1px_rgba(0,0,0,0.27),0_0_2px_rgba(0,0,0,0.27),0_0_7px_rgba(0,0,0,0.24)]
       "
     >

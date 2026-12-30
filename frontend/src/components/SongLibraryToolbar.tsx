@@ -29,7 +29,7 @@ export function SongLibraryToolbar({
   onCreate,
 }: SongLibraryToolbarProps) {
   return (
-    <div className="songLibraryToolbar fixed top-4 right-3 left-3 max-w-[500px] mx-auto z-40 space-y-2">
+    <div className="fixed-safe-top fixed top-4 right-3 left-3 max-w-[500px] mx-auto z-40 space-y-2">
       <div className="flex items-center gap-1">
         <div className="relative w-full">
           <SearchIcon className="absolute top-1/2 -translate-y-1/2 z-10 left-3 stroke-muted-foreground size-5" />

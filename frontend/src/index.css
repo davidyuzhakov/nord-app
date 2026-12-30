@@ -141,13 +141,6 @@ body.telegram-mini-app {
   );
 }
 
-body.telegram-mini-app .bottomBar {
-  margin-bottom: calc(
-    var(--tg-safe-area-inset-bottom, 0px) +
-      var(--tg-content-safe-area-inset-bottom, 0px)
-  );
-}
-
 body.telegram-mini-app .bottomBar::before {
   content: '';
   position: fixed;
@@ -162,14 +155,14 @@ body.telegram-mini-app .bottomBar::before {
   height: auto;
 }
 
-body.telegram-mini-app .newProgramButton {
+body.telegram-mini-app .fixed-safe-bottom {
   margin-bottom: calc(
     var(--tg-safe-area-inset-bottom, 0px) +
       var(--tg-content-safe-area-inset-bottom, 0px)
   );
 }
 
-body.telegram-mini-app .songLibraryToolbar {
+body.telegram-mini-app .fixed-safe-top {
   margin-top: calc(
     var(--tg-safe-area-inset-top, 0px) +
       var(--tg-content-safe-area-inset-top, 0px)
