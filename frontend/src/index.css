@@ -176,6 +176,13 @@ body.telegram-mini-app .songLibraryToolbar {
   );
 }
 
+body.telegram-mini-app .header {
+  margin-top: calc(
+    var(--tg-safe-area-inset-top, 0px) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+}
+
 @layer components {
   .submitButton {
     @apply h-13 w-full rounded-xl font-semibold text-white shadow-lg shadow-primary/15 hover:bg-primary/90 active:scale-[0.98];

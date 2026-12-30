@@ -34,7 +34,7 @@ export function Header({ children, structure, songId }: HeaderProps) {
   return (
     <div
       ref={headerRef}
-      className="p-2 space-y-2 shrink-0 rounded-b-xl shadow-xs sticky top-0 z-10 bg-background/70 backdrop-blur-xs dark:bg-secondary/50"
+      className="header p-2 space-y-2 shrink-0 rounded-b-xl shadow-xs sticky top-0 z-10 bg-background/70 backdrop-blur-xs dark:bg-secondary/50"
     >
       <div className="flex justify-between items-center gap-1">{children}</div>
       {structure && structure.length > 0 && (
