@@ -177,7 +177,7 @@ body.telegram-mini-app .songLibraryToolbar {
 }
 
 body.telegram-mini-app .header {
-  margin: calc(
+  margin-top: calc(
     (
         var(--tg-safe-area-inset-top, 0px) +
           var(--tg-content-safe-area-inset-top, 0px)
