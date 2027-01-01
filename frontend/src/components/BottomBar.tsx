@@ -53,6 +53,7 @@ export function BottomBar() {
       className="
         customBorderShadow
         fixed-safe-bottom
+        bottomBar
         max-w-md
         mx-auto
         fixed bottom-3 left-2.5 right-2.5 z-1

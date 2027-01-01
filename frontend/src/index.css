@@ -169,6 +169,13 @@ body.telegram-mini-app .fixed-safe-top {
   );
 }
 
+body.telegram-mini-app .dialog-fixed-safe-top {
+  top: calc(
+    var(--tg-safe-area-inset-top, 0px) +
+      var(--tg-content-safe-area-inset-top, 0px) + 0.5rem
+  );
+}
+
 body.telegram-mini-app .header {
   margin-top: calc(
     (

@@ -26,7 +26,7 @@ export function AddSong({ onToggleSong, selectedIds }: AddSongProps) {
     <Modal
       isOpen={isOpen}
       onOpenChange={setIsOpen}
-      title="Выберите хвалы"
+      title="Выберите песни"
       trigger={
         <button type="button">
           <span className="flex items-center gap-1 justify-center text-primary font-semibold">

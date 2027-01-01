@@ -26,7 +26,7 @@ export function Modal({
         aria-describedby={undefined}
         overlayClassName="bg-black/15 backdrop-blur-xs "
         className={cn(
-          'fixed-safe-top top-2 left-2 right-2 mx-auto w-auto max-w-md max-h-[calc(100dvh-1rem)] translate-x-0 translate-y-0 gap-2 overflow-y-auto rounded-xl border-0 bg-background px-4 py-3 dark:bg-secondary sm:max-w-md data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-4 data-[state=closed]:slide-out-to-top-4',
+          'dialog-fixed-safe-top top-2 left-2 right-2 mx-auto w-auto max-w-md max-h-[calc(100dvh-1rem)] translate-x-0 translate-y-0 gap-2 overflow-y-auto rounded-xl border-0 bg-background px-4 py-3 dark:bg-secondary sm:max-w-md data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-4 data-[state=closed]:slide-out-to-top-4',
           className,
         )}
       >
